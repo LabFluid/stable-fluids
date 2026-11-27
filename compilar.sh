@@ -1,4 +1,4 @@
-GCC_COMMAND="gcc solver.c demo.c -fopenmp -lGL -lGLU -lglut -O3 -lm -march=native -flto -lm -Wall "
+GCC_COMMAND="gcc solver.c demo.c -fopenmp -lGL -lGLU -lglut -O3 -lm -march=native -flto -lm -Wall -ggdb "
 
 if [ -z "$1" ]; then
 	$GCC_COMMAND -o demo -DFIN &
@@ -9,6 +9,8 @@ elif [ "$1" = "-i" ]; then
 	$GCC_COMMAND -o demo_mag -DMAG
 	wait
 elif [ "$1" = "-r" ]; then
+	$GCC_COMMAND -o demo -DFIN &
+	$GCC_COMMAND -o demo_mag -DFIN -DMAG
 	./demo &
 	./demo_mag
 	wait
