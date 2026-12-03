@@ -11,6 +11,7 @@ elif [ "$1" = "-i" ]; then
 elif [ "$1" = "-r" ]; then
 	$GCC_COMMAND -o demo -DFIN &
 	$GCC_COMMAND -o demo_mag -DFIN -DMAG
+	wait
 	./demo &
 	./demo_mag
 	wait

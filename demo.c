@@ -192,8 +192,8 @@ static int allocate_data ( void )
     pong_b       = (float *) malloc ( size*sizeof(float) );
     
     walls        = (float *) malloc ( size*sizeof(float) );
-    walls_norm_u = (float*) malloc ( size * sizeof(float) );
-    walls_norm_v = (float*) malloc ( size * sizeof(float) );
+    walls_norm_u = (float*) malloc ( size *sizeof(float) );
+    walls_norm_v = (float*) malloc ( size *sizeof(float) );
 
     if ( !u || !dens_r || !dens_bloom_r || !walls ) {
         fprintf ( stderr, "cannot allocate data\n" );
@@ -536,13 +536,13 @@ static void open_glut_window ( void )
 }
 
 
-
-void simInit(int x, int y, int r, int g, int b, float f)
+#define SIZE 2 // Tamanho do local com densidade inicial
+void simInit(int x, int y, int r, int g, int b, float fx, float fy)
 {
 	// Adiciona densidade inicial
-	for(int i = x-2; i < x+3; ++i) {
+	for(int i = x-SIZE; i <= x+SIZE; ++i) {
 		if(i < 0 || i >= N) continue;
-		for(int j = y-2; j < y+3; ++j) {
+		for(int j = y-SIZE; j <= y+SIZE; ++j) {
 			if(j < 0 || j >= N) continue;
 			dens_r[IX(i,j)] = r;
 			dens_g[IX(i,j)] = g;
@@ -551,8 +551,10 @@ void simInit(int x, int y, int r, int g, int b, float f)
 	}
 
 	// Adiciona força inicial
-	if(x >= 0 && x < N && y-3 >= 0 && y-3 < N)
-		v[IX(x,y-3)] = f;
+	if(x >= 0 && x < N && y >= 0 && y < N)
+		u[IX(x,y)] = fx;
+	if(x >= 0 && x < N && y >= 0 && y < N)
+		v[IX(x,y)] = fy;
 }
 
 
@@ -635,7 +637,7 @@ int main ( int argc, char ** argv )
 	#endif
 
 	// Inicia a simulação com densidades e forção padrões
-	simInit(N-N/10, N/25, 248, 504, 0, 100.0f);
+	simInit(N-N/10, N/25, 248, 504, 0, 0.0f, 100.0f);
 
     win_x = 512;
     win_y = 512;
