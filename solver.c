@@ -16,6 +16,8 @@
 extern FILE *energy_plot;
 #endif
 
+//   add_source (     N,         u,        u0,       dt );
+//   add_source (     N,         v,        v0,       dt );
 void add_source ( int N, float * x, float * s, float dt )
 {
 	int i, size=(N+2)*(N+2);
@@ -57,6 +59,8 @@ void set_bnd_walls(int N, float* u, float* v, float* walls_norm_u, float* walls_
 }
 
 
+//	 lin_solve (     N,     0,         p,        div,       1,       4 );
+// 	 lin_solve (     N,     b,         x,         x0,       a,   1+4*a );
 void lin_solve ( int N, int b, float * x, float * x0, float a, float c )
 {
 	int i, j, k;
@@ -69,12 +73,16 @@ void lin_solve ( int N, int b, float * x, float * x0, float a, float c )
 	}
 }
 
+//	 diffuse (     N,     2,         u,         u0,       visc,       dt );
+//	 diffuse (     N,     2,         v,         v0,       visc,       dt );
 void diffuse ( int N, int b, float * x, float * x0, float diff, float dt )
 {
 	float a=dt*diff*N*N;
 	lin_solve ( N, b, x, x0, a, 1+4*a );
 }
 
+//	 advect (     N,     1,         u,         u0,              u0,              v0,       dt );
+//	 advect (     N,     2,         v,         v0,              u0,              v0,       dt );
 void advect ( int N, int b, float * d, float * d0, const float * u, const float * v, float dt )
 {
 	int i, j, i0, j0, i1, j1;
@@ -102,6 +110,7 @@ void advect ( int N, int b, float * d, float * d0, const float * u, const float 
 int frame_num = 0;
 float energy;
 
+//   project (     N,         u,         v,        u0,          v0,        walls_norm_u,        walls_norm_v,        walls );
 void project ( int N, float * u, float * v, float * p, float * div, float* walls_norm_u, float* walls_norm_v, float* walls )
 {
 	int i, j;
