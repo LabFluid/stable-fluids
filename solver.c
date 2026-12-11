@@ -51,7 +51,7 @@ void set_bnd_walls(int N, float* u, float* v, float* walls_norm_u, float* walls_
 // 	 lin_solve (     N,     b,         x,         x0,       a,   1+4*a );
 void lin_solve ( int N, int b, float * x, float * x0, float a, float c )
 {
-	int i, j, k;
+	int k;
 
 	for ( k=0 ; k<20 ; k++ ) {
 		FOR_EACH_CELL
@@ -73,7 +73,7 @@ void diffuse ( int N, int b, float * x, float * x0, float diff, float dt )
 //	 advect (     N,     2,         v,         v0,              u0,              v0,       dt );
 void advect ( int N, int b, float * d, float * d0, const float * u, const float * v, float dt )
 {
-	int i, j, i0, j0, i1, j1;
+	int i0, j0, i1, j1;
 	float x, y, s0, t0, s1, t1, dt0;
 
 	dt0 = dt*N;
@@ -98,8 +98,6 @@ void advect ( int N, int b, float * d, float * d0, const float * u, const float 
 //   project (     N,         u,         v,        u0,          v0,        walls_norm_u,        walls_norm_v,        walls );
 void project ( int N, float * u, float * v, float * p, float * div, float* walls_norm_u, float* walls_norm_v, float* walls )
 {
-	int i, j;
-
 	FOR_EACH_CELL
 		div[IX(i,j)] = -0.5f*(u[IX(i+1,j)]-u[IX(i-1,j)]+v[IX(i,j+1)]-v[IX(i,j-1)])/N;
 		p[IX(i,j)] = 0;
@@ -119,8 +117,6 @@ void project ( int N, float * u, float * v, float * p, float * div, float* walls
 #ifdef MAG // Alternate project() that preserves the magnitude of the velocity prior to the projection
 void projectMag ( int N, float * u, float * v, float * p, float * div, float* walls_norm_u, float* walls_norm_v, float* walls )
 {
-	int i, j;
-
 	FOR_EACH_CELL
 		div[IX(i,j)] = -0.5f*(u[IX(i+1,j)]-u[IX(i-1,j)]+v[IX(i,j+1)]-v[IX(i,j-1)])/N;
 		p[IX(i,j)] = 0;

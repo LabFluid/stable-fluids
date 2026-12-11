@@ -472,7 +472,6 @@ float energy, mass;
 
 static void idle_func ( void )
 {
-	int i, j;
 	energy = 0;
 	mass = 0;
 
@@ -493,9 +492,12 @@ static void idle_func ( void )
         dens_step ( N, dens_b, dens_b_prev, u, v, diff, dt ); 
     }
     
+	FOR_EACH_CELL
+		v[IX(i,j)] -= 0.01f;	// gravidade
+	END_FOR
+
 	#ifdef FIN
 	FOR_EACH_CELL
-		//v[IX(i,j)] -= 0.01f;	// gravidade
 		float sqr_vel = u[IX(i,j)]*u[IX(i,j)]+v[IX(i,j)]*v[IX(i,j)];
 		float dens = dens_r[IX(i,j)]+dens_g[IX(i,j)]+dens_b[IX(i,j)];
 		energy += dens*sqr_vel;
