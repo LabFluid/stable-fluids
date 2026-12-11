@@ -11,11 +11,10 @@
 #include <stdbool.h>
 #include <errno.h>
 
+#include "macros.h"
+
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb/stb_image.h"
-
-/* macros */
-#define IX(i,j) ((i)+(N+2)*(j))
 
 /* external definitions (from solver.c) */
 extern void dens_step ( int N, float * x, float * x0, float * u, float * v, float diff, float dt );
@@ -53,7 +52,7 @@ static float current_r = 1.0f, current_g = 1.0f, current_b = 1.0f; // Cor atual 
 
 // Arquivo para plotar a energia cinética do sistema
 #ifdef FIN
-FILE *energy_plot;
+FILE *plot_file;
 #endif
 /*
   ----------------------------------------------------------------------
@@ -241,7 +240,8 @@ static void draw_velocity ( void )
             for ( j=1 ; j<=N ; j++ ) {
                 y = (j-0.5f)*h;
                 glVertex2f ( x, y );
-                glVertex2f ( x+walls_norm_u[IX(i,j)] * 0.03f, y+walls_norm_v[IX(i,j)] * 0.03f );
+                glVertex2f ( x+u[IX(i,j)], y+v[IX(i,j)] );	// Desenha o campo de velocidades
+                //glVertex2f ( x+walls_norm_u[IX(i,j)] * 0.03f, y+walls_norm_v[IX(i,j)] * 0.03f ); // Desenha os vetores normais
             }
         }
 
@@ -467,13 +467,20 @@ static void reshape_func ( int width, int height )
     win_y = height;
 }
 
+int frame_num = 0;
+float energy, mass;
+
 static void idle_func ( void )
 {
+	int i, j;
+	energy = 0;
+	mass = 0;
+
     // Usa UI no lugar das gotas automáticas
     get_from_UI ( dens_r_prev, dens_g_prev, dens_b_prev, u_prev, v_prev );
 
     vel_step ( N, u, v, u_prev, v_prev, visc, dt, walls_norm_u, walls_norm_v, walls );
-    
+
     #pragma omp parallel sections
     {
         #pragma omp section
@@ -485,6 +492,24 @@ static void idle_func ( void )
         #pragma omp section
         dens_step ( N, dens_b, dens_b_prev, u, v, diff, dt ); 
     }
+    
+	#ifdef FIN
+	FOR_EACH_CELL
+		//v[IX(i,j)] -= 0.01f;	// gravidade
+		float sqr_vel = u[IX(i,j)]*u[IX(i,j)]+v[IX(i,j)]*v[IX(i,j)];
+		float dens = dens_r[IX(i,j)]+dens_g[IX(i,j)]+dens_b[IX(i,j)];
+		energy += dens*sqr_vel;
+		mass += dens;
+	END_FOR
+
+	energy = (energy*1.0f/(N*N))/2; // K=mv²/2     Replace 1.0f/(N*N) with the area of each cell (1.0f is the total area in this case)
+	mass = mass/(N*N);
+	fprintf(plot_file,"%d %.10f %.10f\n", frame_num, energy, mass);
+	++frame_num;
+
+	if(frame_num > 100) // Finite simulation for testing
+		exit(1);
+	#endif
     
     glutPostRedisplay ();
 }
@@ -536,14 +561,17 @@ static void open_glut_window ( void )
 }
 
 
-#define SIZE 2 // Tamanho do local com densidade inicial
 void simInit(int x, int y, int r, int g, int b, float fx, float fy)
 {
+	static int size = 2; // Tamanho do local com densidade inicial
+
 	// Adiciona densidade inicial
-	for(int i = x-SIZE; i <= x+SIZE; ++i) {
-		if(i < 0 || i >= N) continue;
-		for(int j = y-SIZE; j <= y+SIZE; ++j) {
-			if(j < 0 || j >= N) continue;
+	for(int i = x-size; i <= x+size; ++i) {
+		if(i <= 0 || i > N)
+			continue;
+		for(int j = y-size; j <= y+size; ++j) {
+			if(j <= 0 || j > N)
+				continue;
 			dens_r[IX(i,j)] = r;
 			dens_g[IX(i,j)] = g;
 			dens_b[IX(i,j)] = b;
@@ -551,10 +579,10 @@ void simInit(int x, int y, int r, int g, int b, float fx, float fy)
 	}
 
 	// Adiciona força inicial
-	if(x >= 0 && x < N && y >= 0 && y < N)
+	if(x > 0 && x <= N && y > 0 && y <= N) {
 		u[IX(x,y)] = fx;
-	if(x >= 0 && x < N && y >= 0 && y < N)
 		v[IX(x,y)] = fy;
+	}
 }
 
 
@@ -628,16 +656,17 @@ int main ( int argc, char ** argv )
 	
 	#ifdef FIN
 	#ifdef MAG
-	energy_plot = fopen("energy_mag.txt","w");
+	plot_file = fopen("plot_mag.txt","w");
 	#else
-	energy_plot = fopen("energy.txt","w");
+	plot_file = fopen("plot.txt","w");
 	#endif
-	if(energy_plot == NULL)
+	if(plot_file == NULL)
 		perror(NULL);
 	#endif
 
 	// Inicia a simulação com densidades e forção padrões
-	simInit(N-N/10, N/25, 248, 504, 0, 0.0f, 100.0f);
+	simInit(N-N/10, N/25, 248, 504, 0, 0.0f, 100.0f);	//adciona massa e força no canto esquerdo inferior
+	simInit(N/10, N-N/25, 248, 504, 0, 0.0f, -100.0f);	//adciona massa e força no canto direito superior
 
     win_x = 512;
     win_y = 512;
@@ -646,7 +675,7 @@ int main ( int argc, char ** argv )
     glutMainLoop ();
 
 	#ifdef FIN
-	fclose(energy_plot);
+	fclose(plot_file);
 	#endif
 
     exit ( 0 );

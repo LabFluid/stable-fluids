@@ -15,5 +15,16 @@ elif [ "$1" = "-r" ]; then
 	./demo &
 	./demo_mag
 	wait
-	gnuplot -p -e 'set xlabel "Tempo (num. de passos)"; set ylabel "Energia Cinética"; set logscale y; plot "energy.txt" with linespoints title "Energia", "energy_mag.txt" with linespoints title "Energia com magnitude preservada"'
+	gnuplot -p -e 'set multiplot layout 2,1 title "Conservação na Simulação";
+		set xlabel "Tempo (num. de passos)";
+		set logscale y;
+		set format y "10^{%L}";
+		set ylabel "Energia Cinética";
+		plot "plot.txt" using 1:2 with linespoints title "Energia", "plot_mag.txt" using 1:2 with linespoints title "Energia com magnitude preservada";
+		unset logscale y;
+		set format y "%g";
+		set ylabel "Massa";
+		set key bottom;
+		plot "plot.txt" using 1:3 with linespoints title "Massa", "plot_mag.txt" using 1:3 with linespoints title "Massa com magnitude preservada";
+		unset multiplot'
 fi

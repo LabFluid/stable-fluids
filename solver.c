@@ -1,19 +1,7 @@
-#ifdef FIN
-#include <stdio.h>
-#include <stdlib.h>
-#endif
+#include "macros.h"
 
 #ifdef MAG
 #include <math.h>
-#endif
-
-#define IX(i,j) ((i)+(N+2)*(j))
-#define SWAP(x0,x) {float * tmp=x0;x0=x;x=tmp;}
-#define FOR_EACH_CELL for ( j=1 ; j<=N ; j++ ) { for ( i=1 ; i<=N ; i++ ) {
-#define END_FOR }}
-
-#ifdef FIN
-extern FILE *energy_plot;
 #endif
 
 //   add_source (     N,         u,        u0,       dt );
@@ -107,9 +95,6 @@ void advect ( int N, int b, float * d, float * d0, const float * u, const float 
 	set_bnd ( N, b, d );
 }
 
-int frame_num = 0;
-float energy;
-
 //   project (     N,         u,         v,        u0,          v0,        walls_norm_u,        walls_norm_v,        walls );
 void project ( int N, float * u, float * v, float * p, float * div, float* walls_norm_u, float* walls_norm_v, float* walls )
 {
@@ -123,10 +108,7 @@ void project ( int N, float * u, float * v, float * p, float * div, float* walls
 
 	lin_solve ( N, 0, p, div, 1, 4 );
 
-	energy = 0;
 	FOR_EACH_CELL
-		float sqr_vel = u[IX(i,j)]*u[IX(i,j)]+v[IX(i,j)]*v[IX(i,j)];
-		energy += sqr_vel;
 		u[IX(i,j)] -= 0.5f*N*(p[IX(i+1,j)]-p[IX(i-1,j)]);
 		v[IX(i,j)] -= 0.5f*N*(p[IX(i,j+1)]-p[IX(i,j-1)]);
 	END_FOR
@@ -147,10 +129,8 @@ void projectMag ( int N, float * u, float * v, float * p, float * div, float* wa
 
 	lin_solve ( N, 0, p, div, 1, 4 );
 
-	energy = 0;
 	FOR_EACH_CELL
-		float sqr_vel = u[IX(i,j)]*u[IX(i,j)]+v[IX(i,j)]*v[IX(i,j)];
-		energy += sqr_vel;
+		register float sqr_vel = u[IX(i,j)]*u[IX(i,j)]+v[IX(i,j)]*v[IX(i,j)];
 
 		float mag = sqrt(sqr_vel);
 		u[IX(i,j)] -= 0.5f*N*(p[IX(i+1,j)]-p[IX(i-1,j)]);
@@ -188,13 +168,5 @@ void vel_step ( int N, float * u, float * v, float * u0, float * v0, float visc,
 	projectMag ( N, u, v, u0, v0, walls_norm_u, walls_norm_v, walls );
 	#else
 	project ( N, u, v, u0, v0, walls_norm_u, walls_norm_v, walls );
-	#endif
-
-	#ifdef FIN
-	energy = (1*energy*1.0f/(N*N))/2; // K=mv²/2     Replace 1 with density of fluid and replace 1.0f/(N*N) with the area of each cell (1.0f is the total area in this case)
-	fprintf(energy_plot,"%d %.10f\n", ++frame_num, energy);
-
-	if(frame_num > 100) // Finite simultaion for testing
-		exit(1);
 	#endif
 }
