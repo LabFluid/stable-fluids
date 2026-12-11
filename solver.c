@@ -47,8 +47,8 @@ void set_bnd_walls(int N, float* u, float* v, float* walls_norm_u, float* walls_
 }
 
 
-//	 lin_solve (     N,     0,         p,        div,       1,       4 );
-// 	 lin_solve (     N,     b,         x,         x0,       a,   1+4*a );
+//	 lin_solve (     N,     0,         p,        div,       1,       4 );	// called in project()
+// 	 lin_solve (     N,     b,         x,         x0,       a,   1+4*a );	// called in diffuse()
 void lin_solve ( int N, int b, float * x, float * x0, float a, float c )
 {
 	int k;

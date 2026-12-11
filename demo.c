@@ -51,9 +51,8 @@ static int omx, omy, mx, my;
 static float current_r = 1.0f, current_g = 1.0f, current_b = 1.0f; // Cor atual do pincel
 
 // Arquivo para plotar a energia cinética do sistema
-#ifdef FIN
 FILE *plot_file;
-#endif
+
 /*
   ----------------------------------------------------------------------
    free/clear/allocate simulation data
@@ -492,11 +491,10 @@ static void idle_func ( void )
         dens_step ( N, dens_b, dens_b_prev, u, v, diff, dt ); 
     }
     
-	FOR_EACH_CELL
-		v[IX(i,j)] -= 0.01f;	// gravidade
-	END_FOR
+	//FOR_EACH_CELL
+	//	v[IX(i,j)] -= 0.01f;	// gravidade
+	//END_FOR
 
-	#ifdef FIN
 	FOR_EACH_CELL
 		float sqr_vel = u[IX(i,j)]*u[IX(i,j)]+v[IX(i,j)]*v[IX(i,j)];
 		float dens = dens_r[IX(i,j)]+dens_g[IX(i,j)]+dens_b[IX(i,j)];
@@ -509,6 +507,7 @@ static void idle_func ( void )
 	fprintf(plot_file,"%d %.10f %.10f\n", frame_num, energy, mass);
 	++frame_num;
 
+	#ifdef FIN
 	if(frame_num > 100) // Finite simulation for testing
 		exit(1);
 	#endif
@@ -587,6 +586,9 @@ void simInit(int x, int y, int r, int g, int b, float fx, float fy)
 	}
 }
 
+void cleanup() {
+	fclose(plot_file);
+}
 
 /*
   ----------------------------------------------------------------------
@@ -596,6 +598,10 @@ void simInit(int x, int y, int r, int g, int b, float fx, float fy)
 
 int main ( int argc, char ** argv )
 {
+	if (atexit(cleanup) != 0) {
+        fprintf(stderr, "Failed to register cleanup function\n");
+        return 1;
+    }
     glutInit ( &argc, argv );
 
     if ( argc > 8 ) {
@@ -656,7 +662,6 @@ int main ( int argc, char ** argv )
     if ( !allocate_data () ) exit ( 1 );
     clear_data ();
 	
-	#ifdef FIN
 	#ifdef MAG
 	plot_file = fopen("plot_mag.txt","w");
 	#else
@@ -664,7 +669,6 @@ int main ( int argc, char ** argv )
 	#endif
 	if(plot_file == NULL)
 		perror(NULL);
-	#endif
 
 	// Inicia a simulação com densidades e forção padrões
 	simInit(N-N/10, N/25, 248, 504, 0, 0.0f, 100.0f);	//adciona massa e força no canto esquerdo inferior
@@ -675,10 +679,6 @@ int main ( int argc, char ** argv )
     open_glut_window ();
 
     glutMainLoop ();
-
-	#ifdef FIN
-	fclose(plot_file);
-	#endif
 
     exit ( 0 );
 }
