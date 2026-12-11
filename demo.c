@@ -471,9 +471,6 @@ float energy, mass;
 
 static void idle_func ( void )
 {
-	energy = 0;
-	mass = 0;
-
     // Usa UI no lugar das gotas automáticas
     get_from_UI ( dens_r_prev, dens_g_prev, dens_b_prev, u_prev, v_prev );
 
@@ -495,6 +492,8 @@ static void idle_func ( void )
 	//	v[IX(i,j)] -= 0.01f;	// gravidade
 	//END_FOR
 
+	energy = 0;
+	mass = 0;
 	FOR_EACH_CELL
 		float sqr_vel = u[IX(i,j)]*u[IX(i,j)]+v[IX(i,j)]*v[IX(i,j)];
 		float dens = dens_r[IX(i,j)]+dens_g[IX(i,j)]+dens_b[IX(i,j)];
